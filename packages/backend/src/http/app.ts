@@ -7,23 +7,16 @@ import { env } from '@/config/env';
 import { scheduleTasks } from '@/helpers/cron';
 import { logger } from '@/helpers/logger';
 
-import { generateOpenAPISpec } from './openapi';
-import './openapi/paths';
-import './openapi/schemas';
+import { generateOpenAPISpec } from '@/http/openapi';
+import '@/http/openapi/paths';
+import '@/http/openapi/schemas';
 import {
   errorHandler,
   notFoundHandler,
   requestLogger,
   runWithContext,
-} from './middlewares';
-import {
-  authRoute,
-  cartRoute,
-  categoriesRoute,
-  ordersRoute,
-  productsRoute,
-  usersRoute,
-} from './routes';
+} from '@/http/middlewares';
+import { registerRoutes } from '@/http/routes';
 
 const { PORT, NODE_ENV, CORS_HEADERS, CORS_METHODS, CORS_ORIGINS } = env;
 
@@ -98,19 +91,7 @@ app.use(runWithContext);
 app.use(requestLogger);
 
 // API routes
-app.use('/api/v1/auth', authRoute);
-app.use('/api/v1/cart', cartRoute);
-app.use('/api/v1/categories', categoriesRoute);
-app.use('/api/v1/orders', ordersRoute);
-app.use('/api/v1/products', productsRoute);
-app.use('/api/v1/users', usersRoute);
-
-app.get('/api/v1/health', (_, res) => {
-  res.status(200).json({
-    uptime: process.uptime(),
-    timestamp: new Date().toISOString(),
-  });
-});
+registerRoutes(app);
 
 // Not found handler
 app.use(notFoundHandler);
